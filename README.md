@@ -16,50 +16,48 @@ A simple, beginner-friendly project: charge one **18650 Li-ion battery** with a 
 | Part | Quantity |
 |---|---|
 | ESP32 DevKit (38 pins, USB-C) | 1 |
-| TP4056 charger module with protection (IN+, IN-, B+, B-) | 1 |
+| TP4056 charger module with protection (with USB port, pads OUT+, OUT-, B+, B-) | 1 |
 | 18650 Li-ion battery + holder | 1 |
 | LCD 16x2 with I2C module | 1 |
 | Resistor 100 kOhm | 2 |
 | Breadboard + jumper wires | 1 |
-| USB cable + 5 V phone charger | 1 |
+| USB charger 5 V + USB cables | 1 |
 
 ## Wiring
 
-All the ESP32 pins are on the **same side** of the board. Join all `GND` together on the breadboard.
+- The **5 V USB charger** is plugged into the **USB port of the TP4056**.
+- The **ESP32** is powered by its own USB-C cable.
+- All the ESP32 pins used are on the **same side** of the board.
 
 | From | Pin | To |
 |---|---|---|
-| ESP32 | V5 | 5 V rail |
-| ESP32 | GND | GND rail |
-| ESP32 | G34 | Middle point of the 2 resistors |
-| ESP32 | G26 | LCD SDA |
-| ESP32 | G27 | LCD SCL |
-| LCD | VCC | 5 V rail |
-| LCD | GND | GND rail |
-| TP4056 | IN+ | 5 V rail |
-| TP4056 | IN- | GND rail |
+| TP4056 | USB port | 5 V USB charger |
 | TP4056 | B+ | Battery + |
 | TP4056 | B- | Battery - |
-| Resistor 1 | one end | TP4056 B+ |
-| Resistor 1 / 2 | joined | ESP32 G34 |
-| Resistor 2 | other end | GND rail |
+| TP4056 | OUT+ | Resistor 1 (top end) |
+| TP4056 | OUT- | Resistor 2 (bottom end) and GND rail |
+| Resistors 1 and 2 | joined middle point | ESP32 G34 |
+| ESP32 | GND | GND rail |
+| ESP32 | V5 | LCD VCC |
+| ESP32 | GND | LCD GND |
+| ESP32 | G26 | LCD SDA |
+| ESP32 | G27 | LCD SCL |
 
-Do not use the `OUT+` and `OUT-` pads of the TP4056.
+**Important:** join all the grounds together (ESP32 GND, TP4056 OUT-, LCD GND). Without a common GND, the voltage reading is wrong.
 
 ## How it works
 
-1. The phone charger powers the ESP32 by USB. The `V5` pin gives 5 V to the 5 V rail.
-2. The TP4056 takes 5 V on `IN+` and charges the battery by itself (red LED = charging, blue or green LED = full).
-3. The two equal resistors divide the battery voltage by 2, so a full battery (4.2 V) gives 2.1 V on pin `G34`. This is safe for the ESP32 (3.3 V maximum).
-4. The code multiplies the reading by 2 and calculates the percentage (3.0 V = 0 %, 4.2 V = 100 %). The value is approximate.
-5. The LCD shows the result every second.
+1. The 5 V USB charger plugs into the TP4056, which charges the battery by itself (red LED = charging, blue or green LED = full).
+2. The TP4056 pads `OUT+` and `OUT-` give the battery voltage. The two equal resistors divide it by 2, so a full battery (4.2 V) gives 2.1 V on pin `G34`. This is safe for the ESP32 (3.3 V maximum).
+3. The code multiplies the reading by 2 and calculates the percentage (3.0 V = 0 %, 4.2 V = 100 %). The value is approximate.
+4. The ESP32 shows the result on the LCD every second.
 
 ## Software setup
 
 1. Install the [Arduino IDE](https://www.arduino.cc/en/software).
 2. In Boards Manager, install **esp32 by Espressif Systems**.
 3. In Library Manager, install **LiquidCrystal I2C** by Frank de Brabander.
-4. Open `esp32-battery-monitor/esp32-battery-monitor.ino`.
+4. Open `esp32-battery-monitor.ino` (the Arduino IDE will ask to put it in a folder: click OK).
 5. Select the board **ESP32 Dev Module** and your port, then click Upload. If you see "Connecting......", hold the BOOT button.
 
 ### Troubleshooting
@@ -79,8 +77,7 @@ Do not use the `OUT+` and `OUT-` pads of the TP4056.
 
 ```
 esp32-smart-battery-charger/
-├── esp32-battery-monitor/
-│   └── esp32-battery-monitor.ino   # Arduino code
+├── esp32-battery-monitor.ino   # Arduino code
 ├── LICENSE
 └── README.md
 ```
